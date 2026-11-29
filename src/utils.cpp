@@ -31,6 +31,10 @@
 #include <pthread.h>
 #endif
 
+#ifdef __OpenBSD__
+#include <pthread_np.h>
+#endif
+
 std::string shell_quote_token(const std::string& token) {
 #ifdef WIN32
     // cmd.exe treats single quotes as regular characters, so keep the
@@ -109,7 +113,9 @@ int cvk_exec(const std::string& cmd, std::string* output) {
 }
 
 void cvk_set_current_thread_name_if_supported(const std::string& name) {
-#if !defined(WIN32) && !defined(__APPLE__)
+#if defined(__OpenBSD__)
+    pthread_set_name_np(pthread_self(), name.c_str());
+#elif !defined(WIN32) && !defined(__APPLE__)
     pthread_setname_np(pthread_self(), name.c_str());
 #endif
 }
